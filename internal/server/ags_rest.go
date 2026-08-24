@@ -195,8 +195,14 @@ func parseArcGISBBox(value string) ([4]float64, error) {
 		}
 		bbox[index] = number
 	}
-	if bbox[0] >= bbox[2] || bbox[1] >= bbox[3] {
+	if bbox[0] == bbox[2] || bbox[1] == bbox[3] {
 		return [4]float64{}, fmt.Errorf("bbox minimums must be less than maximums")
+	}
+	if bbox[0] > bbox[2] {
+		bbox[0], bbox[2] = bbox[2], bbox[0]
+	}
+	if bbox[1] > bbox[3] {
+		bbox[1], bbox[3] = bbox[3], bbox[1]
 	}
 	return bbox, nil
 }

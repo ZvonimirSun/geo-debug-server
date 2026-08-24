@@ -418,6 +418,8 @@ func TestAGSRestExport(t *testing.T) {
 	if imageResponse.Header().Get("Cache-Control") != immutableImageCache {
 		t.Fatalf("unexpected AGS dynamic image cache header: %q", imageResponse.Header().Get("Cache-Control"))
 	}
+	reversedBBoxResponse := perform(t, handler, http.MethodGet, "/geo-debug-server/ags_rest/export?bbox=118.6866815969633,33.59893693620012,120.2385004735665,32.41790664073219&size=1130,860&f=image")
+	assertPNG(t, reversedBBoxResponse, 1130, 860)
 
 	jsonTarget := "/geo-debug-server/ags_rest/export?bbox=-180,-90,180,90&size=320,180&bboxSR=4490&imageSR=4490&dpi=96&format=png32&F=PJSON"
 	request := httptest.NewRequest(http.MethodGet, jsonTarget, nil)
@@ -467,6 +469,17 @@ func TestAGSRestExport(t *testing.T) {
 				t.Fatalf("unexpected invalid AGS export response: %d %s", invalid.Code, invalid.Body.String())
 			}
 		})
+	}
+}
+
+func TestParseArcGISBBoxNormalizesCornerOrder(t *testing.T) {
+	bbox, err := parseArcGISBBox("120.2385004735665,33.59893693620012,118.6866815969633,32.41790664073219")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := [4]float64{118.6866815969633, 32.41790664073219, 120.2385004735665, 33.59893693620012}
+	if bbox != want {
+		t.Fatalf("unexpected normalized bbox: got %v, want %v", bbox, want)
 	}
 }
 
